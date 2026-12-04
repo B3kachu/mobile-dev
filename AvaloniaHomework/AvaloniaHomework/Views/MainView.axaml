@@ -24,11 +24,21 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Opacity" Value="0.65" />
         </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="2,0,0,0" />
+        </Style>
         <Style Selector=".muted" x:SetterTargetType="Control">
             <Setter Property="Opacity" Value="0.7" />
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="#14808080" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style Selector="Border.form">
+            <Setter Property="Background" Value="#0F808080" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12" />
         </Style>
@@ -105,127 +115,282 @@
 
         <!-- ЭКРАН 2. Ученики: таблица Students -->
         <TabItem Header="Ученики">
-            <DockPanel Margin="4,10,4,4">
-                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8">
-                    <TextBlock Classes="title" Text="Ученики академии" />
-                    <TextBlock Classes="subtitle"
-                               Text="Ник, уровень Faceit и роль в команде каждого ученика" />
-                </StackPanel>
+            <ScrollViewer>
+                <StackPanel Spacing="8" Margin="4,10,4,4">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="title" Text="Ученики академии" />
+                        <TextBlock Classes="subtitle"
+                                   Text="Ник, уровень Faceit и роль в команде каждого ученика" />
+                    </StackPanel>
 
-                <ListBox x:Name="StudentsList" Background="Transparent" BorderThickness="0">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="data:Student">
-                            <Border Classes="card" Margin="0,0,0,6">
-                                <StackPanel Spacing="4">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Classes="name" Text="{Binding Nickname}" />
-                                        <TextBlock Classes="subtitle" Text="{Binding FullName}"
-                                                   VerticalAlignment="Center" />
+                    <ListBox x:Name="StudentsList" MaxHeight="300" Background="Transparent"
+                             BorderThickness="0" SelectionChanged="StudentsList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="data:Student">
+                                <Border Classes="card" Margin="0,0,0,6">
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Classes="name" Text="{Binding Nickname}" />
+                                            <TextBlock Classes="subtitle" Text="{Binding FullName}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                            <TextBlock Text="Faceit" />
+                                            <TextBlock Text="{Binding FaceitLevel}" FontWeight="SemiBold" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="{Binding PreferredRole}" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="занимается" IsVisible="{Binding IsActive}" />
+                                            <TextBlock Text="не занимается" IsVisible="{Binding !IsActive}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                            <TextBlock Text="дата рождения" />
+                                            <TextBlock Text="{Binding BirthDate, StringFormat='{}{0:dd.MM.yyyy}'}" />
+                                            <TextBlock Text="·"
+                                                       IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                                            <TextBlock Text="{Binding Phone}"
+                                                       IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
-                                        <TextBlock Text="Faceit" />
-                                        <TextBlock Text="{Binding FaceitLevel}" FontWeight="SemiBold" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="{Binding PreferredRole}" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="занимается" IsVisible="{Binding IsActive}" />
-                                        <TextBlock Text="не занимается" IsVisible="{Binding !IsActive}" />
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
-                                        <TextBlock Text="дата рождения" />
-                                        <TextBlock Text="{Binding BirthDate, StringFormat='{}{0:dd.MM.yyyy}'}" />
-                                        <TextBlock Text="·"
-                                                   IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Text="{Binding Phone}"
-                                                   IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Classes="form">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="name" Text="Карточка ученика" />
+                            <TextBlock Classes="subtitle"
+                                       Text="Выберите ученика в списке — поля заполнятся, и запись можно изменить" />
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Фамилия и имя" />
+                                <TextBox x:Name="StudentFullName" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Ник" />
+                                <TextBox x:Name="StudentNickname" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Дата рождения" />
+                                <CalendarDatePicker x:Name="StudentBirthDate" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Телефон (необязательно)" />
+                                <TextBox x:Name="StudentPhone" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Уровень Faceit (1–10)" />
+                                <TextBox x:Name="StudentFaceit" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Роль в команде" />
+                                <TextBox x:Name="StudentRole" />
+                            </StackPanel>
+                            <CheckBox x:Name="StudentActive" Content="Занимается сейчас" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <Button Content="Добавить" Click="AddStudent_Click" />
+                                <Button Content="Удалить" Click="DeleteStudent_Click" />
+                                <Button Content="Сохранить" Click="SaveStudent_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="StudentsMessage" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </TabItem>
 
         <!-- ЭКРАН 3. Тренеры: таблица Coaches -->
         <TabItem Header="Тренеры">
-            <DockPanel Margin="4,10,4,4">
-                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8">
-                    <TextBlock Classes="title" Text="Тренеры академии" />
-                    <TextBlock Classes="subtitle"
-                               Text="Специализация, тренерский стаж и стоимость часа занятия" />
-                </StackPanel>
+            <ScrollViewer>
+                <StackPanel Spacing="8" Margin="4,10,4,4">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="title" Text="Тренеры академии" />
+                        <TextBlock Classes="subtitle"
+                                   Text="Специализация, тренерский стаж и стоимость часа занятия" />
+                    </StackPanel>
 
-                <ListBox x:Name="CoachesList" Background="Transparent" BorderThickness="0">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="data:Coach">
-                            <Border Classes="card" Margin="0,0,0,6">
-                                <StackPanel Spacing="4">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Classes="name" Text="{Binding Nickname}" />
-                                        <TextBlock Classes="subtitle" Text="{Binding FullName}"
-                                                   VerticalAlignment="Center" />
+                    <ListBox x:Name="CoachesList" MaxHeight="300" Background="Transparent"
+                             BorderThickness="0" SelectionChanged="CoachesList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="data:Coach">
+                                <Border Classes="card" Margin="0,0,0,6">
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Classes="name" Text="{Binding Nickname}" />
+                                            <TextBlock Classes="subtitle" Text="{Binding FullName}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                            <TextBlock Text="{Binding Specialization}" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="{Binding ExperienceYears, StringFormat='{}{0} г. стажа'}" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="был на про-сцене" IsVisible="{Binding WasPro}" />
+                                            <TextBlock Text="без про-сцены" IsVisible="{Binding !WasPro}" />
+                                        </StackPanel>
+                                        <TextBlock Classes="muted"
+                                                   Text="{Binding PricePerHour, StringFormat='{}{0} ₽ за час'}" />
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
-                                        <TextBlock Text="{Binding Specialization}" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="{Binding ExperienceYears, StringFormat='{}{0} г. стажа'}" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="был на про-сцене" IsVisible="{Binding WasPro}" />
-                                        <TextBlock Text="без про-сцены" IsVisible="{Binding !WasPro}" />
-                                    </StackPanel>
-                                    <TextBlock Classes="muted"
-                                               Text="{Binding PricePerHour, StringFormat='{}{0} ₽ за час'}" />
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Classes="form">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="name" Text="Карточка тренера" />
+                            <TextBlock Classes="subtitle"
+                                       Text="Выберите тренера в списке — поля заполнятся, и запись можно изменить" />
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Фамилия и имя" />
+                                <TextBox x:Name="CoachFullName" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Ник" />
+                                <TextBox x:Name="CoachNickname" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Специализация" />
+                                <TextBox x:Name="CoachSpecialization" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Тренерский стаж, лет" />
+                                <TextBox x:Name="CoachExperience" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Стоимость часа, ₽" />
+                                <TextBox x:Name="CoachPrice" />
+                            </StackPanel>
+                            <CheckBox x:Name="CoachPro" Content="Играл на профессиональной сцене" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <Button Content="Добавить" Click="AddCoach_Click" />
+                                <Button Content="Удалить" Click="DeleteCoach_Click" />
+                                <Button Content="Сохранить" Click="SaveCoach_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="CoachesMessage" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </TabItem>
 
         <!-- ЭКРАН 4. Занятия: связующая таблица Sessions, имена вместо номеров -->
         <TabItem Header="Занятия">
-            <DockPanel Margin="4,10,4,4">
-                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,8">
-                    <TextBlock Classes="title" Text="Занятия" />
-                    <TextBlock Classes="subtitle"
-                               Text="Какой ученик, у какого тренера и когда занимался" />
-                </StackPanel>
+            <ScrollViewer>
+                <StackPanel Spacing="8" Margin="4,10,4,4">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="title" Text="Занятия" />
+                        <TextBlock Classes="subtitle"
+                                   Text="Какой ученик, у какого тренера и когда занимался" />
+                    </StackPanel>
 
-                <ListBox x:Name="SessionsList" Background="Transparent" BorderThickness="0">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="data:Session">
-                            <Border Classes="card" Margin="0,0,0,6">
-                                <StackPanel Spacing="4">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Classes="name"
-                                                   Text="{Binding StartTime, StringFormat='{}{0:dd.MM HH:mm}'}" />
-                                        <TextBlock Classes="subtitle" Text="{Binding Student.Nickname}"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Classes="subtitle" Text="у" VerticalAlignment="Center" />
-                                        <TextBlock Classes="subtitle" Text="{Binding Coach.Nickname}"
-                                                   VerticalAlignment="Center" />
+                    <ListBox x:Name="SessionsList" MaxHeight="300" Background="Transparent"
+                             BorderThickness="0" SelectionChanged="SessionsList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="data:Session">
+                                <Border Classes="card" Margin="0,0,0,6">
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Classes="name"
+                                                       Text="{Binding StartTime, StringFormat='{}{0:dd.MM HH:mm}'}" />
+                                            <TextBlock Classes="subtitle" Text="{Binding Student.Nickname}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Classes="subtitle" Text="у" VerticalAlignment="Center" />
+                                            <TextBlock Classes="subtitle" Text="{Binding Coach.Nickname}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                            <TextBlock Text="{Binding Topic}"
+                                                       IsVisible="{Binding Topic, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                                            <TextBlock Text="без темы"
+                                                       IsVisible="{Binding Topic, Converter={x:Static conv:ObjectConverters.IsNull}}" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} мин'}" />
+                                            <TextBlock Text="·" />
+                                            <TextBlock Text="онлайн" IsVisible="{Binding IsOnline}" />
+                                            <TextBlock Text="в академии" IsVisible="{Binding !IsOnline}" />
+                                        </StackPanel>
+                                        <TextBlock Classes="muted"
+                                                   Text="{Binding Price, StringFormat='{}{0} ₽'}" />
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
-                                        <TextBlock Text="{Binding Topic}"
-                                                   IsVisible="{Binding Topic, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                                        <TextBlock Text="без темы"
-                                                   IsVisible="{Binding Topic, Converter={x:Static conv:ObjectConverters.IsNull}}" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="{Binding DurationMinutes, StringFormat='{}{0} мин'}" />
-                                        <TextBlock Text="·" />
-                                        <TextBlock Text="онлайн" IsVisible="{Binding IsOnline}" />
-                                        <TextBlock Text="в академии" IsVisible="{Binding !IsOnline}" />
-                                    </StackPanel>
-                                    <TextBlock Classes="muted"
-                                               Text="{Binding Price, StringFormat='{}{0} ₽'}" />
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Classes="form">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="name" Text="Карточка занятия" />
+                            <TextBlock Classes="subtitle"
+                                       Text="Ученик и тренер выбираются из списков, в базу пишутся их Id" />
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Ученик" />
+                                <ComboBox x:Name="SessionStudentCombo" PlaceholderText="Выберите ученика"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="data:Student">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Nickname}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding FullName}" Opacity="0.7" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Тренер" />
+                                <ComboBox x:Name="SessionCoachCombo" PlaceholderText="Выберите тренера"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="data:Coach">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{Binding Nickname}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding FullName}" Opacity="0.7" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Дата занятия" />
+                                <CalendarDatePicker x:Name="SessionDate" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Время начала (можно не выбирать — будет 00:00)" />
+                                <TimePicker x:Name="SessionTime" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Длительность, минут" />
+                                <TextBox x:Name="SessionDuration" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Стоимость, ₽" />
+                                <TextBox x:Name="SessionPrice" />
+                            </StackPanel>
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="field" Text="Тема (необязательно)" />
+                                <TextBox x:Name="SessionTopic" />
+                            </StackPanel>
+                            <CheckBox x:Name="SessionOnline" Content="Занятие онлайн" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                <Button Content="Добавить" Click="AddSession_Click" />
+                                <Button Content="Удалить" Click="DeleteSession_Click" />
+                                <Button Content="Сохранить" Click="SaveSession_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="SessionsMessage" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </TabItem>
     </TabControl>
 </UserControl>
