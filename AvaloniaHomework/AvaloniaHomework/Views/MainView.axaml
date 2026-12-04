@@ -25,12 +25,17 @@
             <Setter Property="Opacity" Value="0.65" />
         </Style>
         <Style Selector="TextBlock.field">
+            <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Opacity" Value="0.6" />
             <Setter Property="Margin" Value="2,0,0,0" />
         </Style>
         <Style Selector=".muted" x:SetterTargetType="Control">
             <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <!-- Строка из нескольких подписей переносится, если не влезла в экран. -->
+        <Style Selector="WrapPanel.meta > TextBlock">
+            <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="#14808080" />
@@ -55,6 +60,26 @@
         <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- Пальцем должно быть удобно попасть: не меньше 40 пикселей по высоте. -->
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="CalendarDatePicker">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="TimePicker">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="MinHeight" Value="40" />
         </Style>
     </UserControl.Styles>
 
@@ -134,7 +159,7 @@
                                             <TextBlock Classes="subtitle" Text="{Binding FullName}"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                        <WrapPanel Classes="muted meta">
                                             <TextBlock Text="Faceit" />
                                             <TextBlock Text="{Binding FaceitLevel}" FontWeight="SemiBold" />
                                             <TextBlock Text="·" />
@@ -142,15 +167,15 @@
                                             <TextBlock Text="·" />
                                             <TextBlock Text="занимается" IsVisible="{Binding IsActive}" />
                                             <TextBlock Text="не занимается" IsVisible="{Binding !IsActive}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                        </WrapPanel>
+                                        <WrapPanel Classes="muted meta">
                                             <TextBlock Text="дата рождения" />
                                             <TextBlock Text="{Binding BirthDate, StringFormat='{}{0:dd.MM.yyyy}'}" />
                                             <TextBlock Text="·"
                                                        IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
                                             <TextBlock Text="{Binding Phone}"
                                                        IsVisible="{Binding Phone, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -189,10 +214,10 @@
                             </StackPanel>
                             <CheckBox x:Name="StudentActive" Content="Занимается сейчас" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                <Button Content="Добавить" Click="AddStudent_Click" />
-                                <Button Content="Удалить" Click="DeleteStudent_Click" />
-                                <Button Content="Сохранить" Click="SaveStudent_Click" />
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <Button Content="Добавить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AddStudent_Click" />
+                                <Button Content="Удалить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="DeleteStudent_Click" />
+                                <Button Content="Сохранить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="SaveStudent_Click" />
                             </StackPanel>
 
                             <TextBlock x:Name="StudentsMessage" TextWrapping="Wrap" />
@@ -223,14 +248,14 @@
                                             <TextBlock Classes="subtitle" Text="{Binding FullName}"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                        <WrapPanel Classes="muted meta">
                                             <TextBlock Text="{Binding Specialization}" />
                                             <TextBlock Text="·" />
                                             <TextBlock Text="{Binding ExperienceYears, StringFormat='{}{0} г. стажа'}" />
                                             <TextBlock Text="·" />
                                             <TextBlock Text="был на про-сцене" IsVisible="{Binding WasPro}" />
                                             <TextBlock Text="без про-сцены" IsVisible="{Binding !WasPro}" />
-                                        </StackPanel>
+                                        </WrapPanel>
                                         <TextBlock Classes="muted"
                                                    Text="{Binding PricePerHour, StringFormat='{}{0} ₽ за час'}" />
                                     </StackPanel>
@@ -267,10 +292,10 @@
                             </StackPanel>
                             <CheckBox x:Name="CoachPro" Content="Играл на профессиональной сцене" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                <Button Content="Добавить" Click="AddCoach_Click" />
-                                <Button Content="Удалить" Click="DeleteCoach_Click" />
-                                <Button Content="Сохранить" Click="SaveCoach_Click" />
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <Button Content="Добавить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AddCoach_Click" />
+                                <Button Content="Удалить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="DeleteCoach_Click" />
+                                <Button Content="Сохранить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="SaveCoach_Click" />
                             </StackPanel>
 
                             <TextBlock x:Name="CoachesMessage" TextWrapping="Wrap" />
@@ -296,16 +321,14 @@
                             <DataTemplate x:DataType="data:Session">
                                 <Border Classes="card" Margin="0,0,0,6">
                                     <StackPanel Spacing="4">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <WrapPanel Classes="meta">
                                             <TextBlock Classes="name"
                                                        Text="{Binding StartTime, StringFormat='{}{0:dd.MM HH:mm}'}" />
-                                            <TextBlock Classes="subtitle" Text="{Binding Student.Nickname}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Classes="subtitle" Text="у" VerticalAlignment="Center" />
-                                            <TextBlock Classes="subtitle" Text="{Binding Coach.Nickname}"
-                                                       VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Classes="muted">
+                                            <TextBlock Classes="subtitle" Text="{Binding Student.Nickname}" />
+                                            <TextBlock Classes="subtitle" Text="у" />
+                                            <TextBlock Classes="subtitle" Text="{Binding Coach.Nickname}" />
+                                        </WrapPanel>
+                                        <WrapPanel Classes="muted meta">
                                             <TextBlock Text="{Binding Topic}"
                                                        IsVisible="{Binding Topic, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
                                             <TextBlock Text="без темы"
@@ -315,7 +338,7 @@
                                             <TextBlock Text="·" />
                                             <TextBlock Text="онлайн" IsVisible="{Binding IsOnline}" />
                                             <TextBlock Text="в академии" IsVisible="{Binding !IsOnline}" />
-                                        </StackPanel>
+                                        </WrapPanel>
                                         <TextBlock Classes="muted"
                                                    Text="{Binding Price, StringFormat='{}{0} ₽'}" />
                                     </StackPanel>
@@ -380,10 +403,10 @@
                             </StackPanel>
                             <CheckBox x:Name="SessionOnline" Content="Занятие онлайн" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                <Button Content="Добавить" Click="AddSession_Click" />
-                                <Button Content="Удалить" Click="DeleteSession_Click" />
-                                <Button Content="Сохранить" Click="SaveSession_Click" />
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <Button Content="Добавить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AddSession_Click" />
+                                <Button Content="Удалить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="DeleteSession_Click" />
+                                <Button Content="Сохранить" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="SaveSession_Click" />
                             </StackPanel>
 
                             <TextBlock x:Name="SessionsMessage" TextWrapping="Wrap" />
